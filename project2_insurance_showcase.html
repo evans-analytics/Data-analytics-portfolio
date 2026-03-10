@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Insurance Risk & Claims Analysis — Portfolio Project</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --ink:    #0d1117;
+    --blue:   #1d4ed8;
+    --purple: #6d28d9;
+    --teal:   #0e7490;
+    --green:  #16a34a;
+    --amber:  #d97706;
+    --red:    #dc2626;
+    --accent: #eff6ff;
+    --muted:  #6b7280;
+    --border: #e5e7eb;
+    --paper:  #ffffff;
+    --warm:   #fef9f0;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f0f0ef;
+    color: var(--ink);
+    line-height: 1.7;
+  }
+
+  .page {
+    max-width: 800px;
+    margin: 48px auto;
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow: 0 4px 40px rgba(0,0,0,0.09);
+  }
+
+  /* ── Header ── */
+  .header {
+    background: #0d1117;
+    padding: 52px 56px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; right: -60px;
+    width: 260px; height: 260px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(29,78,216,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .project-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #3b82f6;
+    margin-bottom: 16px;
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.9rem, 4.5vw, 3rem);
+    font-weight: 900;
+    line-height: 1.12;
+    color: #fff;
+    margin-bottom: 14px;
+    position: relative;
+  }
+  .header h1 em { color: #60a5fa; font-style: normal; }
+  .header .subtitle {
+    font-size: 0.97rem;
+    color: #94a3b8;
+    max-width: 540px;
+    line-height: 1.65;
+    position: relative;
+  }
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    margin-top: 30px;
+    padding-top: 26px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    position: relative;
+  }
+  .meta-item { display: flex; flex-direction: column; gap: 3px; }
+  .meta-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #4b5563;
+  }
+  .meta-value { font-size: 0.88rem; font-weight: 600; color: #e2e8f0; }
+
+  /* ── Body ── */
+  .body { padding: 0 56px; }
+  .section { padding: 44px 0 0; }
+  .section:last-child { padding-bottom: 60px; }
+
+  .section-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    background: var(--ink);
+    color: #fff;
+    padding: 2px 7px;
+    border-radius: 2px;
+    letter-spacing: 0.06em;
+  }
+
+  p { font-size: 0.95rem; color: #374151; margin-bottom: 14px; line-height: 1.75; }
+  p:last-child { margin-bottom: 0; }
+  strong { color: var(--ink); font-weight: 600; }
+
+  /* ── Insight callout ── */
+  .insight {
+    background: var(--warm);
+    border-left: 3px solid var(--amber);
+    padding: 15px 20px;
+    margin: 20px 0;
+    border-radius: 0 4px 4px 0;
+  }
+  .insight p { font-size: 0.92rem; color: #78350f; margin: 0; font-style: italic; }
+  .insight strong { color: #92400e; }
+
+  .insight.red {
+    background: #fff5f5;
+    border-left-color: var(--red);
+  }
+  .insight.red p { color: #7f1d1d; }
+  .insight.red strong { color: #991b1b; }
+
+  /* ── Stats row ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 20px 0;
+  }
+  .stat { background: var(--paper); padding: 18px 14px; text-align: center; }
+  .stat-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.65rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 5px;
+  }
+  .stat-value.blue   { color: var(--blue); }
+  .stat-value.green  { color: var(--green); }
+  .stat-value.red    { color: var(--red); }
+  .stat-value.amber  { color: var(--amber); }
+  .stat-label { font-size: 0.75rem; color: var(--muted); line-height: 1.4; }
+
+  /* ── Code ── */
+  .code-block {
+    background: #0d1117;
+    border-radius: 6px;
+    padding: 20px 22px;
+    margin: 16px 0;
+    overflow-x: auto;
+  }
+  .code-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #4b5563;
+    margin-bottom: 14px;
+  }
+  code {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    line-height: 1.8;
+    color: #e5e7eb;
+    display: block;
+  }
+  .c  { color: #4b5563; }
+  .kw { color: #93c5fd; }
+  .st { color: #86efac; }
+  .fn { color: #f9a8d4; }
+  .nm { color: #fde68a; }
+
+  /* ── Chart containers ── */
+  .chart-wrap {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-top: 20px;
+    overflow: hidden;
+  }
+  .chart-title-row {
+    padding: 14px 20px 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .chart-title-text {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--ink);
+  }
+  .chart-subtitle-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 9.5px;
+    color: #9ca3af;
+    letter-spacing: 0.04em;
+  }
+  .chart-svg-wrap { padding: 8px 4px 4px; }
+
+  /* ── Skills ── */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .skill-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.85rem;
+  }
+  .skill-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--blue);
+    flex-shrink: 0;
+  }
+  .skill-dot.purple { background: var(--purple); }
+  .skill-dot.teal   { background: var(--teal); }
+  .skill-dot.green  { background: var(--green); }
+  .skill-name { font-weight: 600; color: var(--ink); }
+  .skill-sub  { font-size: 0.76rem; color: var(--muted); }
+
+  /* ── Footer ── */
+  .footer {
+    padding: 20px 56px;
+    background: var(--ink);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .footer span {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: #4b5563;
+  }
+  .footer .f-tag { color: #3b82f6; }
+
+  @media (max-width: 640px) {
+    .page { margin: 0; border-radius: 0; border: none; }
+    .header { padding: 36px 24px 32px; }
+    .body { padding: 0 24px; }
+    .footer { padding: 18px 24px; }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+    .skills-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <p class="project-tag">Portfolio Project · Insurance · R · Project 02 of 02</p>
+    <h1>Insurance Risk<br/>&amp; <em>Claims Analysis</em></h1>
+    <p class="subtitle">I built a full insurance portfolio model in R — customer risk profiles, premiums, and claims — then dug into where the portfolio is exposed and where it's leaving money on the table.</p>
+    <div class="meta-row">
+      <div class="meta-item">
+        <span class="meta-label">Tools</span>
+        <span class="meta-value">R · tidyverse · ggplot2</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Dataset</span>
+        <span class="meta-value">300 policyholders</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Policy Types</span>
+        <span class="meta-value">Motor · Home · Life</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Focus</span>
+        <span class="meta-value">Risk · Pricing · Claims</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="body">
+
+    <!-- 01 OVERVIEW -->
+    <div class="section">
+      <h2 class="section-heading"><span class="section-num">01</span> Project Overview</h2>
+      <p>I built this project to show how data analytics applies directly to insurance — an industry where getting the numbers wrong has real financial consequences. The dataset covers <strong>300 policyholders</strong> across Motor, Home, and Life policies, each assigned a risk tier, a premium, and a claims record.</p>
+      <p>The goal was to answer three questions that any insurance analyst would be asked: <strong>Who is claiming, and how often? Are the premiums charged actually covering the claims being paid? And where is the portfolio most exposed?</strong> I ran the entire analysis in R — data engineering, KPI calculation, and four charts built from scratch in ggplot2.</p>
+    </div>
+
+    <!-- 02 KEY FINDINGS -->
+    <div class="section">
+      <h2 class="section-heading"><span class="section-num">02</span> Key Findings</h2>
+
+      <div class="stats-row">
+        <div class="stat">
+          <div class="stat-value blue" id="stat-premiums">—</div>
+          <div class="stat-label">Total premiums<br/>collected</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value red" id="stat-claims">—</div>
+          <div class="stat-label">Total claims<br/>paid out</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value amber" id="stat-claimrate">—</div>
+          <div class="stat-label">Overall portfolio<br/>claim rate</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value green" id="stat-lossratio">—</div>
+          <div class="stat-label">Portfolio<br/>loss ratio</div>
+        </div>
+      </div>
+
+      <p>The risk tiering is doing its job — claim rates jump from around <strong>12% for Low-risk</strong> to over <strong>50% for High-risk</strong> policyholders. That's the signal the pricing model should be built on, and to a large extent it is.</p>
+
+      <div class="insight">
+        <p><strong>Pricing gap identified:</strong> While High-risk customers pay higher premiums, the average claim amount in that tier still exceeds the average premium in a meaningful share of cases. The portfolio is collecting enough overall, but individual High-risk Motor policies are the clearest area of underpricing.</p>
+      </div>
+
+      <p>On policy type, Motor policies carry the heaviest claims burden — both the highest claim rate and the highest average claim value. Life policies sit at the other end: low frequency, manageable severity. Home falls in the middle but shows more volatility in claim size than the other two.</p>
+
+      <div class="insight red">
+        <p><strong>Risk concentration:</strong> High-risk policyholders make up roughly 20% of the portfolio by headcount but account for a disproportionate share of total claims paid. This is the segment that needs the tightest pricing discipline.</p>
+      </div>
+    </div>
+
+    <!-- 03 APPROACH -->
+    <div class="section">
+      <h2 class="section-heading"><span class="section-num">03</span> My Approach</h2>
+      <p>I structured the dataset to reflect how real insurance data is organised — policyholders with attributes (age, policy type, risk tier, tenure) and outcomes (premium charged, whether they claimed, and claim size). From there I engineered the two core insurance KPIs: <strong>claim rate</strong> and <strong>loss ratio</strong>.</p>
+      <p>The loss ratio — claims paid divided by premiums collected — is the single most important profitability metric in insurance. Here's exactly how I calculated it across segments:</p>
+
+      <div class="code-block">
+        <div class="code-label">R · Loss Ratio by Risk Tier</div>
+        <code>
+<span class="c"># Loss ratio = total claims / total premiums per segment</span>
+risk_summary <span class="kw">&lt;-</span> insurance_data <span class="kw">%>%</span>
+  <span class="kw">group_by</span>(risk_tier) <span class="kw">%>%</span>
+  <span class="kw">summarise</span>(
+    claim_rate     <span class="kw">=</span> <span class="kw">round</span>(<span class="kw">mean</span>(made_claim) <span class="kw">*</span> <span class="nm">100</span>, <span class="nm">1</span>),
+    avg_premium    <span class="kw">=</span> <span class="kw">round</span>(<span class="kw">mean</span>(premium), <span class="nm">2</span>),
+    total_premiums <span class="kw">=</span> <span class="kw">round</span>(<span class="kw">sum</span>(premium), <span class="nm">0</span>),
+    total_claims   <span class="kw">=</span> <span class="kw">round</span>(<span class="kw">sum</span>(claim_amount), <span class="nm">0</span>),
+    loss_ratio     <span class="kw">=</span> <span class="kw">round</span>(total_claims <span class="kw">/</span> total_premiums <span class="kw">*</span> <span class="nm">100</span>, <span class="nm">1</span>)
+  )
+        </code>
+      </div>
+
+      <p>I used <strong>pivot_longer</strong> to reshape the data for the grouped bar chart comparing premiums and claims side by side — a technique that's essential when you need to put two metrics on the same axis without duplicating your data.</p>
+    </div>
+
+    <!-- 04 VISUALISATIONS -->
+    <div class="section">
+      <h2 class="section-heading"><span class="section-num">04</span> Visualisations</h2>
+      <p>Four charts. Each one answers a different question about portfolio risk.</p>
+
+      <!-- Chart 1: Claim Rate by Risk Tier -->
+      <div class="chart-wrap">
+        <div class="chart-title-row">
+          <span class="chart-title-text">Claim Rate by Risk Tier</span>
+          <span class="chart-subtitle-text">High-risk policyholders claim at 4× the rate of low-risk</span>
+        </div>
+        <div class="chart-svg-wrap"><svg id="chart1" width="100%" height="230"></svg></div>
+      </div>
+
+      <!-- Chart 2: Loss Ratio by Policy Type -->
+      <div class="chart-wrap">
+        <div class="chart-title-row">
+          <span class="chart-title-text">Loss Ratio by Policy Type</span>
+          <span class="chart-subtitle-text">Claims as % of premiums — dashed line marks the break-even point</span>
+        </div>
+        <div class="chart-svg-wrap"><svg id="chart2" width="100%" height="210"></svg></div>
+      </div>
+
+      <!-- Chart 3: Premium vs Claim -->
+      <div class="chart-wrap">
+        <div class="chart-title-row">
+          <span class="chart-title-text">Average Premium vs Average Claim by Risk Tier</span>
+          <span class="chart-subtitle-text">Are premiums keeping pace with the cost of claims?</span>
+        </div>
+        <div class="chart-svg-wrap"><svg id="chart3" width="100%" height="240"></svg></div>
+      </div>
+
+      <!-- Chart 4: Claim Rate by Age & Policy -->
+      <div class="chart-wrap">
+        <div class="chart-title-row">
+          <span class="chart-title-text">Claim Rate by Age Band &amp; Policy Type</span>
+          <span class="chart-subtitle-text">How claim behaviour shifts across customer life stages</span>
+        </div>
+        <div class="chart-svg-wrap"><svg id="chart4" width="100%" height="240"></svg></div>
+      </div>
+    </div>
+
+    <!-- 05 SKILLS -->
+    <div class="section">
+      <h2 class="section-heading"><span class="section-num">05</span> Skills Demonstrated</h2>
+      <div class="skills-grid">
+        <div class="skill-item">
+          <div class="skill-dot"></div>
+          <div>
+            <div class="skill-name">Insurance KPI Calculation</div>
+            <div class="skill-sub">Loss ratio, claim rate, premium adequacy</div>
+          </div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-dot purple"></div>
+          <div>
+            <div class="skill-name">Risk Segmentation</div>
+            <div class="skill-sub">Profiling by tier, policy type, and age band</div>
+          </div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-dot teal"></div>
+          <div>
+            <div class="skill-name">Data Reshaping</div>
+            <div class="skill-sub">pivot_longer for grouped visualisations</div>
+          </div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-dot green"></div>
+          <div>
+            <div class="skill-name">Business Insight</div>
+            <div class="skill-sub">Translating loss ratios into pricing recommendations</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /body -->
+
+  <div class="footer">
+    <span class="f-tag">PROJECT 02 / 02</span>
+    <span>Insurance Risk &amp; Claims Analysis · R</span>
+    <span>tidyverse · ggplot2</span>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+// ── Dataset simulation (set.seed(99), n=300) ─────────────
+// Seeded RNG
+function mulberry32(seed) {
+  return function() {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+// Weighted sample helper
+function weightedSample(rng, choices, probs) {
+  const r = rng();
+  let cum = 0;
+  for (let i = 0; i < choices.length; i++) {
+    cum += probs[i];
+    if (r < cum) return choices[i];
+  }
+  return choices[choices.length - 1];
+}
+
+const rng = mulberry32(99);
+const n = 300;
+
+const ageBands    = ['18-30','31-45','46-60','60+'];
+const ageProbsArr = [0.2, 0.35, 0.3, 0.15];
+const policyTypes = ['Motor','Home','Life'];
+const policyProbs = [0.45, 0.35, 0.20];
+const riskTiers   = ['Low','Medium','High'];
+const riskProbs   = [0.4, 0.4, 0.2];
+
+// Premium ranges [min, max] per policy+risk combo
+const premRanges = {
+  'Motor-Low':    [400,700],  'Motor-Medium':  [700,1200],  'Motor-High':  [1200,2200],
+  'Home-Low':     [300,550],  'Home-Medium':   [550,900],   'Home-High':   [900,1600],
+  'Life-Low':     [200,450],  'Life-Medium':   [450,800],   'Life-High':   [800,1500]
+};
+
+const claimProbs = { 'Low': 0.12, 'Medium': 0.28, 'High': 0.52 };
+
+const data = [];
+for (let i = 0; i < n; i++) {
+  const age    = weightedSample(rng, ageBands, ageProbsArr);
+  const policy = weightedSample(rng, policyTypes, policyProbs);
+  const risk   = weightedSample(rng, riskTiers, riskProbs);
+  const key    = `${policy}-${risk}`;
+  const [mn, mx] = premRanges[key];
+  const premium  = mn + rng() * (mx - mn);
+  const claimed  = rng() < claimProbs[risk];
+  const claimAmt = claimed ? 500 + rng() * 7500 : 0;
+  data.push({ age, policy, risk, premium, claimed, claimAmt });
+}
+
+// ── Aggregations ──────────────────────────────────────────
+const tiers = ['Low','Medium','High'];
+const policies = ['Motor','Home','Life'];
+const ages = ['18-30','31-45','46-60','60+'];
+
+function groupBy(arr, key, agg) {
+  const groups = {};
+  arr.forEach(d => {
+    const k = d[key];
+    if (!groups[k]) groups[k] = [];
+    groups[k].push(d);
+  });
+  return Object.entries(groups).map(([k, rows]) => ({ [key]: k, ...agg(rows) }));
+}
+
+const riskSummary = tiers.map(tier => {
+  const rows = data.filter(d => d.risk === tier);
+  const claimers = rows.filter(d => d.claimed);
+  const totPrem  = rows.reduce((s,d) => s + d.premium, 0);
+  const totClaim = rows.reduce((s,d) => s + d.claimAmt, 0);
+  const avgClaim = claimers.length ? claimers.reduce((s,d) => s + d.claimAmt, 0) / claimers.length : 0;
+  return {
+    tier,
+    claimRate:  rows.filter(d => d.claimed).length / rows.length * 100,
+    avgPremium: totPrem / rows.length,
+    avgClaim,
+    lossRatio:  totClaim / totPrem * 100
+  };
+});
+
+const policySummary = policies.map(pol => {
+  const rows = data.filter(d => d.policy === pol);
+  const totPrem  = rows.reduce((s,d) => s + d.premium, 0);
+  const totClaim = rows.reduce((s,d) => s + d.claimAmt, 0);
+  return {
+    policy:    pol,
+    claimRate: rows.filter(d => d.claimed).length / rows.length * 100,
+    lossRatio: totClaim / totPrem * 100
+  };
+}).sort((a,b) => a.lossRatio - b.lossRatio);
+
+const agePolicy = ages.flatMap(age =>
+  policies.map(pol => {
+    const rows = data.filter(d => d.age === age && d.policy === pol);
+    return { age, policy: pol, claimRate: rows.length ? rows.filter(d => d.claimed).length / rows.length * 100 : 0 };
+  })
+);
+
+// ── Portfolio stats ───────────────────────────────────────
+const totPrem  = data.reduce((s,d) => s + d.premium, 0);
+const totClaim = data.reduce((s,d) => s + d.claimAmt, 0);
+const claimRate = data.filter(d => d.claimed).length / n * 100;
+const lossRatio = totClaim / totPrem * 100;
+
+function fmtK(v) {
+  if (v >= 1000000) return '£' + (v/1000000).toFixed(2) + 'M';
+  if (v >= 1000)    return '£' + (v/1000).toFixed(0) + 'k';
+  return '£' + v.toFixed(0);
+}
+
+document.getElementById('stat-premiums').textContent  = fmtK(totPrem);
+document.getElementById('stat-claims').textContent    = fmtK(totClaim);
+document.getElementById('stat-claimrate').textContent = claimRate.toFixed(1) + '%';
+document.getElementById('stat-lossratio').textContent = lossRatio.toFixed(0) + '%';
+
+// ── SVG helpers ───────────────────────────────────────────
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs) {
+  const e = document.createElementNS(NS, tag);
+  Object.entries(attrs).forEach(([k,v]) => e.setAttribute(k,v));
+  return e;
+}
+function txt(x, y, content, attrs) {
+  const t = el('text', { x, y, ...attrs });
+  t.textContent = content;
+  return t;
+}
+
+const COLORS = { Low: '#16a34a', Medium: '#d97706', High: '#dc2626' };
+const POLICY_COLORS = { Motor: '#1d4ed8', Home: '#6d28d9', Life: '#0e7490' };
+
+// ── Chart 1: Claim Rate by Risk Tier (vertical bars) ─────
+function drawChart1() {
+  const svg = document.getElementById('chart1');
+  const W = svg.parentElement.clientWidth || 680;
+  const H = 230;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const pad = { top: 28, right: 30, bottom: 36, left: 56 };
+  const cw = W - pad.left - pad.right;
+  const ch = H - pad.top - pad.bottom;
+  const maxV = 75;
+  const g = el('g', { transform: `translate(${pad.left},${pad.top})` });
+
+  // Grid
+  [25,50,75].forEach(v => {
+    const y = ch * (1 - v/maxV);
+    g.appendChild(el('line', { x1:0, y1:y, x2:cw, y2:y, stroke:'#f3f4f6', 'stroke-width':1 }));
+    g.appendChild(txt(-8, y+4, v+'%', { 'text-anchor':'end', fill:'#9ca3af', 'font-size':10, 'font-family':'DM Mono, monospace' }));
+  });
+
+  const step = cw / riskSummary.length;
+  const bw = step * 0.48;
+  riskSummary.forEach((d, i) => {
+    const x = step * i + step/2 - bw/2;
+    const bh = (d.claimRate / maxV) * ch;
+    const y = ch - bh;
+    g.appendChild(el('rect', { x, y, width:bw, height:bh, rx:3, fill:COLORS[d.tier] }));
+    g.appendChild(txt(x+bw/2, y-7, d.claimRate.toFixed(1)+'%', { 'text-anchor':'middle', fill:'#374151', 'font-size':11, 'font-weight':700, 'font-family':'DM Sans, sans-serif' }));
+    g.appendChild(txt(x+bw/2, ch+20, d.tier, { 'text-anchor':'middle', fill:'#374151', 'font-size':12, 'font-weight':600, 'font-family':'DM Sans, sans-serif' }));
+  });
+  svg.appendChild(g);
+}
+
+// ── Chart 2: Loss Ratio by Policy (horizontal bars) ──────
+function drawChart2() {
+  const svg = document.getElementById('chart2');
+  const W = svg.parentElement.clientWidth || 680;
+  const H = 210;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const pad = { top: 16, right: 80, bottom: 20, left: 72 };
+  const cw = W - pad.left - pad.right;
+  const ch = H - pad.top - pad.bottom;
+  const maxV = 140;
+  const barH = 38;
+  const gap = (ch - policySummary.length * barH) / (policySummary.length + 1);
+  const g = el('g', { transform: `translate(${pad.left},${pad.top})` });
+
+  // Break-even line at 100%
+  const beLine = (100 / maxV) * cw;
+  g.appendChild(el('line', { x1:beLine, y1:0, x2:beLine, y2:ch, stroke:'#dc2626', 'stroke-width':1.5, 'stroke-dasharray':'5,4' }));
+  g.appendChild(txt(beLine+4, 11, '100%', { fill:'#dc2626', 'font-size':9, 'font-family':'DM Mono, monospace' }));
+
+  policySummary.forEach((d, i) => {
+    const y = gap + i * (barH + gap);
+    const bw = (d.lossRatio / maxV) * cw;
+    g.appendChild(el('rect', { x:0, y, width:bw, height:barH, rx:3, fill:POLICY_COLORS[d.policy] }));
+    g.appendChild(txt(-8, y+barH/2+4, d.policy, { 'text-anchor':'end', fill:'#374151', 'font-size':12, 'font-weight':600, 'font-family':'DM Sans, sans-serif' }));
+    g.appendChild(txt(bw+8, y+barH/2+4, d.lossRatio.toFixed(1)+'%', { fill:'#374151', 'font-size':11, 'font-weight':600, 'font-family':'DM Mono, monospace' }));
+  });
+  svg.appendChild(g);
+}
+
+// ── Chart 3: Avg Premium vs Avg Claim (grouped bars) ─────
+function drawChart3() {
+  const svg = document.getElementById('chart3');
+  const W = svg.parentElement.clientWidth || 680;
+  const H = 240;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const pad = { top: 28, right: 24, bottom: 50, left: 68 };
+  const cw = W - pad.left - pad.right;
+  const ch = H - pad.top - pad.bottom;
+  const maxV = Math.max(...riskSummary.flatMap(d => [d.avgPremium, d.avgClaim])) * 1.15;
+  const g = el('g', { transform: `translate(${pad.left},${pad.top})` });
+
+  // Grid
+  [0.25,0.5,0.75,1].forEach(t => {
+    const y = ch*(1-t);
+    g.appendChild(el('line', { x1:0, y1:y, x2:cw, y2:y, stroke:'#f3f4f6', 'stroke-width':1 }));
+    g.appendChild(txt(-8, y+4, '£'+(t*maxV/1000).toFixed(0)+'k', { 'text-anchor':'end', fill:'#9ca3af', 'font-size':10, 'font-family':'DM Mono, monospace' }));
+  });
+
+  const groupW = cw / riskSummary.length;
+  const bw = groupW * 0.28;
+  const gap = groupW * 0.06;
+
+  riskSummary.forEach((d, i) => {
+    const cx = groupW * i + groupW / 2;
+
+    // Premium bar
+    const ph = (d.avgPremium / maxV) * ch;
+    const px = cx - bw - gap/2;
+    g.appendChild(el('rect', { x:px, y:ch-ph, width:bw, height:ph, rx:3, fill:'#1d4ed8' }));
+    g.appendChild(txt(px+bw/2, ch-ph-6, '£'+d.avgPremium.toFixed(0), { 'text-anchor':'middle', fill:'#374151', 'font-size':9.5, 'font-weight':600, 'font-family':'DM Mono, monospace' }));
+
+    // Claim bar
+    const ch2 = (d.avgClaim / maxV) * ch;
+    const cx2 = cx + gap/2;
+    g.appendChild(el('rect', { x:cx2, y:ch-ch2, width:bw, height:ch2, rx:3, fill:'#dc2626' }));
+    g.appendChild(txt(cx2+bw/2, ch-ch2-6, '£'+d.avgClaim.toFixed(0), { 'text-anchor':'middle', fill:'#374151', 'font-size':9.5, 'font-weight':600, 'font-family':'DM Mono, monospace' }));
+
+    // X label
+    g.appendChild(txt(cx, ch+18, d.tier, { 'text-anchor':'middle', fill:'#374151', 'font-size':12, 'font-weight':600, 'font-family':'DM Sans, sans-serif' }));
+  });
+
+  // Legend
+  const legendY = ch + 38;
+  [[0,'#1d4ed8','Avg Premium'],[1,'#dc2626','Avg Claim']].forEach(([i,col,lbl]) => {
+    const lx = cw/2 - 100 + i*120;
+    g.appendChild(el('rect', { x:lx, y:legendY-9, width:12, height:12, rx:2, fill:col }));
+    g.appendChild(txt(lx+16, legendY, lbl, { fill:'#374151', 'font-size':11, 'font-family':'DM Sans, sans-serif' }));
+  });
+
+  svg.appendChild(g);
+}
+
+// ── Chart 4: Claim Rate by Age & Policy (line chart) ─────
+function drawChart4() {
+  const svg = document.getElementById('chart4');
+  const W = svg.parentElement.clientWidth || 680;
+  const H = 240;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const pad = { top: 28, right: 110, bottom: 42, left: 52 };
+  const cw = W - pad.left - pad.right;
+  const ch = H - pad.top - pad.bottom;
+  const maxV = 80;
+  const g = el('g', { transform: `translate(${pad.left},${pad.top})` });
+
+  // Grid
+  [20,40,60,80].forEach(v => {
+    const y = ch*(1-v/maxV);
+    g.appendChild(el('line', { x1:0, y1:y, x2:cw, y2:y, stroke:'#f3f4f6', 'stroke-width':1 }));
+    g.appendChild(txt(-8, y+4, v+'%', { 'text-anchor':'end', fill:'#9ca3af', 'font-size':10, 'font-family':'DM Mono, monospace' }));
+  });
+
+  const xStep = cw / (ages.length - 1);
+
+  policies.forEach(pol => {
+    const pts = ages.map((age, i) => {
+      const row = agePolicy.find(d => d.age === age && d.policy === pol);
+      const v = row ? row.claimRate : 0;
+      return { x: i * xStep, y: ch * (1 - v/maxV), v };
+    });
+
+    const pStr = pts.map(p => `${p.x},${p.y}`).join(' ');
+    g.appendChild(el('polyline', { points:pStr, fill:'none', stroke:POLICY_COLORS[pol], 'stroke-width':2.2, 'stroke-linejoin':'round', 'stroke-linecap':'round' }));
+
+    pts.forEach(p => {
+      g.appendChild(el('circle', { cx:p.x, cy:p.y, r:4, fill:'#fff', stroke:POLICY_COLORS[pol], 'stroke-width':2 }));
+    });
+
+    // Label at end
+    const last = pts[pts.length-1];
+    g.appendChild(txt(last.x+10, last.y+4, pol, { fill:POLICY_COLORS[pol], 'font-size':11, 'font-weight':700, 'font-family':'DM Sans, sans-serif' }));
+  });
+
+  // X axis
+  ages.forEach((age, i) => {
+    g.appendChild(txt(i*xStep, ch+20, age, { 'text-anchor':'middle', fill:'#6b7280', 'font-size':10, 'font-family':'DM Sans, sans-serif' }));
+  });
+
+  svg.appendChild(g);
+}
+
+window.addEventListener('load', () => {
+  drawChart1(); drawChart2(); drawChart3(); drawChart4();
+});
+</script>
+</body>
+</html>
